@@ -1,0 +1,47 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Sneaker {
+  id          String   @id @default(uuid())
+  styleId     String   @unique // Nike style ID (e.g., "DH6927-061")
+  brand       String
+  name        String
+  colorway    String?
+  retailPrice Decimal? @db.Decimal(10, 2)
+  imageUrl    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  prices Price[]
+
+  @@index([styleId])
+  @@index([brand])
+}
+
+model Price {
+  id         String   @id @default(uuid())
+  sneakerId  String
+  sneaker    Sneaker  @relation(fields: [sneakerId], references: [id], onDelete: Cascade)
+
+  platform   String // "stockx", "goat", "flightclub"
+  size       String // "US 9", "US 10.5", or "ALL" for average
+
+  lowestAsk  Decimal? @db.Decimal(10, 2)
+  highestBid Decimal? @db.Decimal(10, 2)
+  lastSale   Decimal? @db.Decimal(10, 2)
+
+  recordedAt DateTime @default(now())
+
+  @@index([sneakerId, platform, recordedAt])
+  @@index([platform])
+  @@index([recordedAt])
+}
